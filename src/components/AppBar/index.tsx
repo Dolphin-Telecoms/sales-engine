@@ -18,9 +18,11 @@ export default function AppBar() {
         <Link href={process.env.NEXT_PUBLIC_SHOPIFY_STORE_URL ?? "#"}>
           <Image
             src="/app-logo.png"
-            alt="DTEL Logo"
-            width={140}
-            height={100}
+            alt="Dolphin Telecoms | Financial Services"
+            width={906}
+            height={192}
+            priority
+            className="h-9 lg:h-11 w-auto"
           />
         </Link>
 

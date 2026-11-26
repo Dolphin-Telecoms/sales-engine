@@ -42,3 +42,7 @@ next-env.d.ts
 .open-next
 .wrangler
 CLAUDE.md
+
+# signing keys: never commit
+/keys/
+*.pem

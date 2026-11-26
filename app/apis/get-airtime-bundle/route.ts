@@ -36,7 +36,7 @@ export async function GET() {
   } catch (error) {
     console.error("Error in NetOne bundle fetch API route:", error);
     return NextResponse.json(
-      { message: "Something went wrong", data: error },
+      { message: "Something went wrong", data: null },
       { status: 500 },
     );
   }

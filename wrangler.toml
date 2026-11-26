@@ -37,3 +37,17 @@ enabled = false
 persist = true
 head_sampling_rate = 1
 
+
+# ── Preview / test deployment ─────────────────────────────────────────────────
+# Separate Worker on workers.dev only: no routes, so it never touches se.dtel.co.zw or the production Worker.
+# Build it from the test settings (test Odoo), not .env.local. Deploy: scripts/deploy-preview.sh
+[env.preview]
+name = "sales-engine-preview"
+account_id = "2ad81ce54b37c9927805c4a2914abd30" # Dolphin Telecoms
+workers_dev = true
+preview_urls = false
+routes = []
+
+[[env.preview.services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "sales-engine-preview"

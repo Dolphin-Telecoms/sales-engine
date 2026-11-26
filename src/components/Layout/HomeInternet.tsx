@@ -455,7 +455,7 @@ export default function Layout({
   return (
     <Suspense>
       <AppBar />
-      <div className="text-center pt-[70px] lg:pt-[93px] min-h-0" />
+      <div className="text-center pt-[60px] lg:pt-[72px] min-h-0" />
       <Stepper
         steps={steps}
         currentStep={

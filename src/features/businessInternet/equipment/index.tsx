@@ -195,7 +195,7 @@ export default function EquipmentSetup() {
     return (
       <div className="w-full lg:max-w-3xl bg-white rounded-xl p-4 xl:p-8 shadow-sm">
         {/* Header */}
-        <h1 className="font-exo font-bold text-[24px] lg:text-[34px] leading-[1.2] tracking-normal mb-2">
+        <h1 className="font-exo font-bold text-[24px] lg:text-[30px] leading-[1.2] tracking-normal mb-2">
           Equipment & Setup
         </h1>
         {loading ? (

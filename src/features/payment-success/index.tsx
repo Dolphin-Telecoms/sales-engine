@@ -3,13 +3,14 @@
 import { FiCopy, FiInfo } from "react-icons/fi";
 import { IoCheckmark, IoClose } from "react-icons/io5";
 import { FiClock } from "react-icons/fi";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { usePaymentStatus } from "@/src/hooks/usePaymentStatus";
+import PaymentWaitNotice from "@/src/components/PaymentWaitNotice";
 import { getTransaction } from "@/src/features/payment-success/apis/getTransaction";
-import { TransactionResponse } from "@/src/types";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getSalesOrderName } from "@/src/features/payment-success/apis/getSalesOrder";
-import { Toaster, toast } from "sonner";
+import { toast } from "sonner";
 import cn from "classnames"
 // Add this helper component above return()
 
@@ -18,102 +19,40 @@ const Skeleton = ({ className = "" }: { className?: string }) => (
 );
 
 const PaymentSuccess = () => {
-  const [paymentData, setPaymentData] = useState<TransactionResponse | null>(
-    null,
-  );
-  const [loading, setLoading] = useState(true);
 
   const searchParams = useSearchParams();
 
   const transactionID = searchParams.get("transactionID");
-
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const { paymentData, loading, slow, timedOut } = usePaymentStatus(
+    transactionID,
+    getTransaction,
+  );
 
   const [salesOrderName, setSalesOrderName] = useState<string | null>(null);
 
-  const fetchSalesOrderName = async () => {
-    try {
-      const salesOrderId = searchParams.get("salesOderId") || "";
-      const { data } = await getSalesOrderName(salesOrderId);
-      setSalesOrderName(data?.data || null);
-    } catch (error) {
-      console.error("Error fetching sales order name:", error);
-    }
-  };
+  const salesOrderId = searchParams.get("salesOderId") || "";
 
   useEffect(() => {
-    fetchSalesOrderName();
-  }, []);
-
-  useEffect(() => {
-    if (!transactionID) return;
-
-    // ✅ Prevent multiple intervals
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-
-    const pollPaymentStatus = async () => {
-      try {
-        setLoading(true);
-
-        const response = await getTransaction({
-          transaction_id: transactionID,
-        });
-
-        if (response?.data?.status) {
-          setPaymentData(response.data);
-        }
-
-        setLoading(false);
-
-        // stop polling when completed
-        if (
-          response?.data?.status &&
-          response.data.status !== "processing" &&
-          response.data.status !== "pending"
-        ) {
-          if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
-          }
-
-          console.log("STOPPED");
-        }
-      } catch (error) {
-        console.error("Polling error:", error);
-        // ❌ DON'T stop polling
-        // ❌ DON'T call pollPaymentStatus again here
-
-        // polling will continue automatically from setInterval
-        setLoading(false);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    // Initial call
-    pollPaymentStatus();
-
-    // Start polling
-    intervalRef.current = setInterval(pollPaymentStatus, 15000);
-
+    let active = true;
+    getSalesOrderName(salesOrderId)
+      .then(({ data }) => {
+        if (active) setSalesOrderName(data?.data || null);
+      })
+      .catch((error) => console.error("Error fetching sales order name:", error));
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
+      active = false;
     };
-  }, [transactionID]);
+  }, [salesOrderId]);
+
 
   // The order details for easy data passing
   const orderDetails = {
-    reference: `${salesOrderName || "DLT-885435"}`,
-    product: `${searchParams.get("productName") || "Dolphin Home Fibre - Plus"}`,
-    plan: `${searchParams.get("plan") || "100Mbps"} Plan`,
+    reference: `${salesOrderName || "—"}`,
+    product: `${searchParams.get("productName") || "—"}`,
+    plan: searchParams.get("plan") ? `${searchParams.get("plan")} Plan` : "—",
     amountPaid: paymentData
       ? `${paymentData.amount} ${paymentData.currency}`
-      : "$69.00 USD",
+      : "—",
     paymentMethod: paymentData?.payment_method || "EcoCash",
   };
 
@@ -185,13 +124,17 @@ const PaymentSuccess = () => {
           )}
         </div>
         <h1 className="font-exo font-bold text-[18px] lg:text-[24px] leading-[120%] tracking-[0%] text-center">
-          {paymentData?.status === "processing"
-            ? `Processing`
+          {paymentData?.status === "completed"
+            ? "Payment successful!"
             : paymentData?.status === "cancelled"
-            ? `Payment cancelled!`
-            : `Processing ${paymentData?.status ?? ""}`}
-          !
+              ? "Payment cancelled"
+              : paymentData?.status === "failed"
+                ? "Payment failed"
+                : timedOut
+                  ? "Payment not confirmed"
+                  : "Waiting for your payment…"}
         </h1>
+        <PaymentWaitNotice slow={slow} timedOut={timedOut} />
         {/* <p className="font-exo font-normal text-[12px] lg:text-[14px] leading-[100%] tracking-[0%] text-center">
           Thank you for choosing Dolphin Telecoms. Your order is confirmed.
         </p> */}
@@ -287,7 +230,6 @@ const PaymentSuccess = () => {
         </button>
       </Link>
 
-      <Toaster position="top-center" />
     </div>
   );
 };

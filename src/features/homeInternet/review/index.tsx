@@ -42,7 +42,7 @@ export default function ReviewPlan() {
     return (
       <div className="w-full lg:max-w-3xl bg-white rounded-xl p-4 xl:p-8 shadow-sm">
         {/* Header */}
-        <h1 className="font-exo font-bold text-[24px] lg:text-[34px] leading-[1.2] tracking-normal">
+        <h1 className="font-exo font-bold text-[24px] lg:text-[30px] leading-[1.2] tracking-normal">
           Review Your Plan Before Checkout
         </h1>
         <p className="font-exo font-normal text-[12px] text-[14px] leading-[1] tracking-normal text-[#2C6176] mt-3">

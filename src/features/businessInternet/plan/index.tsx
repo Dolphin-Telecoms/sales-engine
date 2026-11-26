@@ -109,7 +109,7 @@ export default function Plan() {
               name: search.get("childCategoryName") ?? "",
             });
             setSelected(search.get("product") ?? "");
-            setPrice(parseInt(search.get("price") ?? "") ?? 0);
+            setPrice(Number(search.get("price") ?? 0) || 0);
           } else {
             const data = res?.data[0];
             setCategoryOpen({
@@ -121,10 +121,12 @@ export default function Plan() {
             if (data?.products?.length) {
               const product = data.products[0];
               setSelected(`${product?.product_variant_id[0]}`);
-              setPrice(parseInt(`${product?.list_price}`));
+              setPrice(Number(product?.list_price ?? 0));
               params.set("product", `${product?.product_variant_id[0]}`);
               if (product.recurring_invoice) {
                 params.set("planId", "1");
+              } else {
+                params.delete("planId");
               }
               params.set("price", `${product?.list_price}`);
               params.set("productName", `${product?.product_variant_id[1]}`);
@@ -185,7 +187,7 @@ export default function Plan() {
             </div>
           </div>
 
-          <h1 className="font-exo font-bold text-[24px] lg:text-[34px] leading-[120%] tracking-normal mt-4">
+          <h1 className="font-exo font-bold text-[24px] lg:text-[30px] leading-[120%] tracking-normal mt-4">
             Choose Your Plan
           </h1>
           <p className="mt-2 font-exo font-normal text-[12px] lg:text-[14px] leading-[100%] tracking-[0%] text-[#2C6176] mb-6">
@@ -253,9 +255,11 @@ export default function Plan() {
                             params.delete("productName");
                             const product = category.products[0];
                             setSelected(`${product?.product_variant_id[0]}`);
-                            setPrice(parseInt(`${product?.list_price}`));
+                            setPrice(Number(product?.list_price ?? 0));
                             if (product.recurring_invoice) {
                               params.set("planId", "1");
+                            } else {
+                              params.delete("planId");
                             }
                             params.set(
                               "product",
@@ -332,6 +336,8 @@ export default function Plan() {
                               setSelectedAttribute([]);
                               if (plan.recurring_invoice) {
                                 params.set("planId", "1");
+                              } else {
+                                params.delete("planId");
                               }
                               params.set("product", plan.product_variant_id[0].toString());
                               params.set("price", plan.list_price.toString());

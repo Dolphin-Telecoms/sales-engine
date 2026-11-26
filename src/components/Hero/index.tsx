@@ -30,7 +30,7 @@ const Hero: FC<HeroProps> = ({
         </div>
 
         {/* Title */}
-        <h1 className="text-white text-[24px] lg:text-[34px] font-bold leading-tight">
+        <h1 className="text-white text-[24px] lg:text-[30px] font-bold leading-tight">
           {title} <span className="text-[#F59E0B]">{highlight}</span>
         </h1>
         {/* Description */}

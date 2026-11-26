@@ -14,6 +14,8 @@ import { getCustomerAccountNumber } from "@/src/features/businessInternet/apis/g
 import { getVoucherProduct } from "@/src/features/businessInternet/apis/getVoucherProduct";
 import { getTagId } from "@/src/features/businessInternet/apis/getTagId";
 import { validatePurchase } from "@/src/features/businessInternet/apis/validatePurchase";
+import { singleProductLine } from "@/src/libs/orderLines";
+import { toast } from "sonner";
 
 export default function SecureCheckout() {
   const [showModal, setShowModal] = useState(false);
@@ -113,22 +115,22 @@ export default function SecureCheckout() {
         );
       }
 
-      if (search.get("variant")) {
-        const variant = JSON.parse(`${search.get("variant")}`);
-        const finalVariant = variant ? variant : [];
-        finalVariant.map((item: any) =>
-          orderLines.push([
-            0,
-            0,
-            {
-              product_id: Number(`${item.variant_id}`),
-              product_uom_qty: 1,
-              price_unit: Number(`${search.get("price")}`),
-              name: `${item.variant_name}`,
-            },
-          ]),
-        );
-      }
+      // One line for the plan and one for the equipment: the chosen variant replaces the base product.
+      const planLine = singleProductLine(
+        search.get("product"),
+        search.get("productName"),
+        search.get("price"),
+        search.get("variant"),
+      );
+      if (planLine) orderLines.push([0, 0, planLine]);
+
+      const equipmentLine = singleProductLine(
+        search.get("productEquipment"),
+        search.get("productNameEquipment"),
+        search.get("priceEquipment"),
+        search.get("variantEquipment"),
+      );
+      if (equipmentLine) orderLines.push([0, 0, equipmentLine]);
 
       if (search.get("businessvariant")) {
         const businessVariant = JSON.parse(`${search.get("businessvariant")}`);
@@ -141,57 +143,6 @@ export default function SecureCheckout() {
               product_id: Number(`${item.variant_id}`),
               product_uom_qty: 1,
               price_unit: Number(`${item.variant_price}`),
-              name: `${item.variant_name}`,
-            },
-          ]),
-        );
-      }
-
-      if (
-        search.get("productEquipment") &&
-        search.get("priceEquipment") &&
-        search.get("productNameEquipment")
-      ) {
-        orderLines.push([
-          0,
-          0,
-          {
-            product_id: Number(`${search.get("productEquipment")}`),
-            product_uom_qty: 1,
-            price_unit: Number(`${search.get("priceEquipment")}`),
-            name: `${search.get("productNameEquipment")}`,
-          },
-        ]);
-      }
-
-      if (
-        search.get("product") &&
-        search.get("price") &&
-        search.get("productName")
-      ) {
-        orderLines.push([
-          0,
-          0,
-          {
-            product_id: Number(`${search.get("product")}`),
-            product_uom_qty: 1,
-            price_unit: Number(`${search.get("price")}`),
-            name: `${search.get("productName")}`,
-          },
-        ]);
-      }
-
-      if (search.get("variantEquipment")) {
-        const variant = JSON.parse(`${search.get("variantEquipment")}`);
-        const finalVariant = variant ? variant : [];
-        finalVariant.map((item: any) =>
-          orderLines.push([
-            0,
-            0,
-            {
-              product_id: Number(`${item.variant_id}`),
-              product_uom_qty: 1,
-              price_unit: Number(`${search.get("price")}`),
               name: `${item.variant_name}`,
             },
           ]),
@@ -214,8 +165,8 @@ export default function SecureCheckout() {
         );
       }
 
-      const planId = search.get("planId")
-        ? Number(`${search.get("planId")}`)
+      const planId = search.get("planId") || search.get("equipmentPlanId")
+        ? 1
         : undefined;
 
       let body = {};
@@ -253,10 +204,18 @@ export default function SecureCheckout() {
             `${window.location.pathname}?${params.toString()}`,
           );
           setShowModal(true);
-          setSubmitLoader(false);
+        } else {
+          toast.error(
+            "We couldn't create your order. Please try again, or contact us if it keeps happening.",
+          );
         }
       }
+    } else {
+      toast.error(
+        "We couldn't save your details. Please check them and try again.",
+      );
     }
+    setSubmitLoader(false);
   };
 
   type FormData = {
@@ -462,7 +421,7 @@ export default function SecureCheckout() {
       {/* MAIN CARD */}
       <div className="w-full lg:max-w-3xl bg-white rounded-xl p-4 xl:p-8 shadow-sm">
         {/* Header */}
-        <h1 className="font-exo font-bold text-[24px] lg:text-[34px] leading-[1.2] tracking-normal">
+        <h1 className="font-exo font-bold text-[24px] lg:text-[30px] leading-[1.2] tracking-normal">
           To make payment
         </h1>
         <p className="mt-2 font-exo font-normal text-[12px] lg:text-[14px] leading-[1] tracking-normal text-[#2C6176]">

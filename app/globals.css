@@ -19,6 +19,23 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ===== DESKTOP SCALE =====
+   The design is drawn in fixed pixel sizes. On desktop it read as zoomed in, so the whole site (header, wizard,
+   footer) renders at 90%. Phones keep full size. Heights in vh shrink with the zoom too, so they are scaled
+   back up to still fill the screen. */
+@media (min-width: 1024px) {
+  .site-scale {
+    zoom: 0.9;
+  }
+  .site-scale .min-h-\[100vh\],
+  .site-scale .min-h-screen {
+    min-height: calc(100vh / 0.9);
+  }
+  .site-scale .h-\[80vh\] {
+    height: calc(80vh / 0.9);
+  }
+}
+
 body {
   background: #fdfffd;
   color: var(--foreground);

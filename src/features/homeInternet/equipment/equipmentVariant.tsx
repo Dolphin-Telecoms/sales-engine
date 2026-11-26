@@ -49,7 +49,7 @@ export default function EquipmentVariant({
           name: search.get("childEquipmentName") ?? "",
         });
         setSelected(search.get("productEquipment") ?? "");
-        setPrice(parseInt(search.get("priceEquipment") ?? "") ?? 0);
+        setPrice(Number(search.get("priceEquipment") ?? 0) || 0);
       } else {
         const data = categories[0];
         setCategoryOpen({
@@ -61,11 +61,11 @@ export default function EquipmentVariant({
         if (data?.products?.length && data?.products[0]?.equipments?.length) {
           const product = data?.products[0]?.equipments[0];
           setSelected(`${product?.id}`);
-          setPrice(parseInt(`${product?.list_price}`));
+          setPrice(Number(product?.list_price ?? 0));
           if (product.recurring_invoice) {
-            params.set("planId", "1");
+            params.set("equipmentPlanId", "1");
           } else {
-            params.delete("planId");
+            params.delete("equipmentPlanId");
           }
           params.set("productEquipment", `${product?.id}`);
           params.set("priceEquipment", `${product?.list_price}`);
@@ -175,12 +175,12 @@ export default function EquipmentVariant({
                     params.delete("productNameEquipment");
                     const product = category.products[0];
                     setSelected(`${product?.id}`);
-                    setPrice(parseInt(`${product?.list_price}`));
+                    setPrice(Number(product?.list_price ?? 0));
                     params.set("productEquipment", `${product?.id}`);
                     if (product.recurring_invoice) {
-                      params.set("planId", "1");
+                      params.set("equipmentPlanId", "1");
                     } else {
-                      params.delete("planId");
+                      params.delete("equipmentPlanId");
                     }
                     params.set("productNameEquipment", `${product?.name}`);
                     params.set("priceEquipment", `${product?.list_price}`);
@@ -249,9 +249,9 @@ export default function EquipmentVariant({
                         setPrice(plan.list_price);
                         currentParams.set("productEquipment", plan.id.toString());
                         if (plan.recurring_invoice) {
-                          currentParams.set("planId", "1");
+                          currentParams.set("equipmentPlanId", "1");
                         } else {
-                          currentParams.delete("planId");
+                          currentParams.delete("equipmentPlanId");
                         }
                         currentParams.set("priceEquipment", plan.list_price.toString());
                         currentParams.set("productNameEquipment", `${plan?.name}`);
@@ -336,7 +336,7 @@ export default function EquipmentVariant({
                                     className="flex items-center gap-2 ml-4 pr-3 cursor-pointer w-full"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      if (selected) {
+                                      if (selected === plan.id.toString()) {
                                         setPrice(
                                           plan.list_price + value.price_extra,
                                         );

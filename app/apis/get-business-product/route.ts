@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
                     `/json/2/product.template.attribute.value/search_read`,
                     {
                       domain: [["id", "in", attr.product_template_value_ids]],
-                      fields: ["id", "name", "attribute_id"],
+                      fields: ["id", "name", "attribute_id", "price_extra"],
                     },
                   ).then((res) => res.data);
 

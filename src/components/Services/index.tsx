@@ -36,7 +36,7 @@ export default function Service({
     <div className="w-full rounded-xl bg-white p-4 md:-6 lg:p-8 shadow">
       {/* Header */}
       {title ? (
-        <h1 className="font-exo font-bold text-[24px] leading-[120%] lg:text-[34px] tracking-normal">
+        <h1 className="font-exo font-bold text-[24px] leading-[120%] lg:text-[30px] tracking-normal">
           {title}
         </h1>
       ) : null}

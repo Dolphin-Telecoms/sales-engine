@@ -60,8 +60,8 @@ export default function PlanSummary({
 
       {items.length === 0 && pricing.length === 0 ? (
         <div className="flex flex-col justify-center items-center my-5">
-          <CiShoppingCart size={100} strokeWidth={0.2} color="#DCDCDC" />
-          <p className="mt-1 max-w-[80%] font-normal text-md leading-none tracking-normal text-center text-[#2C6176]">
+          <CiShoppingCart size={64} strokeWidth={0.2} color="#DCDCDC" />
+          <p className="mt-1 max-w-[80%] font-normal text-sm leading-snug tracking-normal text-center text-[#2C6176]">
             Your selections will appear here as you build your plan.
           </p>
         </div>

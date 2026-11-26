@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Footer from "@/src/components/Footer";
 import ReferralTokenCapture from "@/src/components/ReferralTokenCapture";
 import Script from "next/script";
+import { Toaster } from "sonner";
 import { Exo } from "next/font/google";
 
 const exo = Exo({
@@ -64,8 +65,12 @@ export default function RootLayout({
       </head>
       <body className={`${exo.className}`}>
         <ReferralTokenCapture />
-        {children}
-        <Footer />
+        {/* Desktop renders at 90% (see .site-scale in globals.css). */}
+        <div className="site-scale">
+          {children}
+          <Footer />
+        </div>
+        <Toaster position="top-center" richColors />
         <Script
           async
           src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAP_API_KEY}&loading=async&libraries=places`}

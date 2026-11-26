@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { usePaymentStatus } from "@/src/hooks/usePaymentStatus";
+import PaymentWaitNotice from "@/src/components/PaymentWaitNotice";
 import { getTransaction } from "@/src/features/payment-success/apis/getTransaction";
-import { TransactionResponse } from "@/src/types";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { FaCheckCircle } from "react-icons/fa";
@@ -12,97 +13,38 @@ import { getSalesOrderName } from "@/src/features/businessInternet/apis/getSales
 const PaymentSuccess = () => {
   const search = useSearchParams();
   const params = new URLSearchParams(search);
-  const [paymentData, setPaymentData] = useState<TransactionResponse | null>(
-    null,
-  );
-  const [loading, setLoading] = useState(true);
 
   const transactionID = search.get("transactionID");
-
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const { paymentData, loading, slow, timedOut } = usePaymentStatus(
+    transactionID,
+    getTransaction,
+  );
 
   const [salesOrderName, setSalesOrderName] = useState<string | null>(null);
 
-  const fetchSalesOrderName = async () => {
-    try {
-      const salesOrderId = search.get("salesOderId") || "";
-      const { data } = await getSalesOrderName(salesOrderId);
-      setSalesOrderName(data?.data || null);
-    } catch (error) {
-      console.error("Error fetching sales order name:", error);
-    }
-  };
+  const salesOrderId = search.get("salesOderId") || "";
 
   useEffect(() => {
-    fetchSalesOrderName();
-  }, []);
-
-  useEffect(() => {
-    if (!transactionID) return;
-
-    // ✅ Prevent multiple intervals
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-
-    const pollPaymentStatus = async () => {
-      try {
-        setLoading(true);
-
-        const response = await getTransaction({
-          transaction_id: transactionID,
-        });
-
-        if (response?.data?.status) {
-          setPaymentData(response.data);
-        }
-
-        setLoading(false);
-
-        // stop polling when completed
-        if (
-          response?.data &&
-          response?.data?.status &&
-          response?.data?.status !== "processing" &&
-          response?.data?.status !== "pending"
-        ) {
-          if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
-          }
-
-          console.log("STOPPED");
-        }
-      } catch (error: any) {
-        console.error("Polling error:", error);
-        setLoading(false);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    // Initial call
-    pollPaymentStatus();
-
-    // Start polling
-    intervalRef.current = setInterval(pollPaymentStatus, 15000);
-
+    let active = true;
+    getSalesOrderName(salesOrderId)
+      .then(({ data }) => {
+        if (active) setSalesOrderName(data?.data || null);
+      })
+      .catch((error) => console.error("Error fetching sales order name:", error));
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
+      active = false;
     };
-  }, [transactionID]);
+  }, [salesOrderId]);
+
 
   // The order details for easy data passing
   const orderDetails = {
-    reference: `${salesOrderName || "DLT-885435"}`,
-    product: `${search.get("productName") || "Dolphin Home Fibre - Plus"}`,
-    plan: `${search.get("plan") || "100Mbps"} Plan`,
+    reference: `${salesOrderName || "—"}`,
+    product: `${search.get("productName") || "—"}`,
+    plan: search.get("plan") ? `${search.get("plan")} Plan` : "—",
     amountPaid: paymentData
       ? `${paymentData.amount} ${paymentData.currency}`
-      : "$69.00 USD",
+      : "—",
     paymentMethod: paymentData?.payment_method || "EcoCash",
   };
 
@@ -161,7 +103,7 @@ const PaymentSuccess = () => {
   return (
     <div className="w-full lg:max-w-3xl bg-white rounded-xl p-4 xl:p-8 shadow-sm">
       {/* Header */}
-      <h1 className="font-exo font-bold text-[24px] lg:text-[34px] leading-[1.2] tracking-normal">
+      <h1 className="font-exo font-bold text-[24px] lg:text-[30px] leading-[1.2] tracking-normal">
         Review Your Business Plan
       </h1>
       <p className="font-exo font-normal text-[12px] text-[14px] leading-[1] tracking-normal text-[#2C6176] mt-3">
@@ -240,6 +182,9 @@ const PaymentSuccess = () => {
                 : `Your order could not be processed.`
               : "You're almost connected!"}
           </h3>
+          <div className="mt-4 max-w-xl mx-auto">
+            <PaymentWaitNotice slow={slow} timedOut={timedOut} />
+          </div>
 
           <p className="mt-2 font-exo font-normal text-[16px] leading-[1.5] tracking-normal text-center mx-auto text-[#2C6176]">
             {paymentData?.status === "completed"

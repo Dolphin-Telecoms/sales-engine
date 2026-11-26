@@ -168,7 +168,7 @@ export default function Extras() {
 
     return (
       <div className="w-full lg:max-w-3xl bg-white rounded-xl p-4 xl:p-8 shadow-sm">
-        <h1 className="font-exo font-bold  text-[24px] lg:text-[34px] leading-[1.2] tracking-normal mb-2">
+        <h1 className="font-exo font-bold  text-[24px] lg:text-[30px] leading-[1.2] tracking-normal mb-2">
           Enhance Your Plan
         </h1>
         <p className="font-exo font-normal  text-[12px] lg:text-[14px] leading-[1] tracking-normal text-[#2C6176] mb-6">
@@ -244,7 +244,7 @@ export default function Extras() {
                           ];
                       const params = new URLSearchParams(currentSearchParams);
                       params.set("voucher", JSON.stringify(voucher));
-                      const totalPrice = voucher.reduce((sum, v) => sum + parseInt(v.price), 0);
+                      const totalPrice = voucher.reduce((sum, v) => sum + (Number(v.price) || 0), 0);
                       params.set("voucherPrice", `${totalPrice}`);
                       window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
                     }}

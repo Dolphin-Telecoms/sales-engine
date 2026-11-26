@@ -15,7 +15,7 @@ const Stepper: React.FC<StepperProps> = ({ steps, currentStep, className }) => {
   return (
     <div
       className={cn(
-        "w-full border-b-2 border-t-1 border-[#DCDCDC] pt-8",
+        "w-full border-b-2 border-t-1 border-[#DCDCDC] pt-6",
         className,
       )}
     >
@@ -62,13 +62,21 @@ const Stepper: React.FC<StepperProps> = ({ steps, currentStep, className }) => {
                   )}
                 </div>
 
+                {/* On phones only the current step's label shows. Hidden labels must be display:none, not just
+                    invisible, or they still take up width and push the page wider than the screen. The first and
+                    last labels are anchored to the edges so they never stick out past them. */}
                 <span
                   className={cn(
-                    `absolute top-8 font-[Exo] font-bold text-sm leading-none tracking-normal text-center`,
+                    `absolute top-8 whitespace-nowrap font-[Exo] font-bold text-sm leading-none tracking-normal text-center`,
                     {
                       "text-teal-800": isActive || isCompleted,
                       "text-gray-400": !isActive,
-                      "invisible w-[0px] lg:w-auto lg:visible": !isActive,
+                      "hidden lg:block": !isActive,
+                      "left-0 lg:left-1/2 lg:-translate-x-1/2": index === 0,
+                      "right-0 lg:right-auto lg:left-1/2 lg:-translate-x-1/2":
+                        index === steps.length - 1,
+                      "left-1/2 -translate-x-1/2":
+                        index !== 0 && index !== steps.length - 1,
                     },
                   )}
                 >

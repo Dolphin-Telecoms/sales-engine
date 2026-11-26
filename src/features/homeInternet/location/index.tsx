@@ -120,7 +120,7 @@ export default function AvailabilityChecker() {
       <div className="w-full">
         <div className="w-full lg:max-w-3xl bg-white rounded-xl p-4 xl:p-8 shadow-sm">
           {/* Title */}
-          <h1 className="font-exo font-bold text-[24px] lg:text-[34px] leading-[120%] tracking-normal">
+          <h1 className="font-exo font-bold text-[24px] lg:text-[30px] leading-[120%] tracking-normal">
             Check Availability in Your Area
           </h1>
           <p className="mt-2 font-exo font-normal text-[12px] lg:text-[14px] leading-[100%] tracking-normal text-[#2C6176]">

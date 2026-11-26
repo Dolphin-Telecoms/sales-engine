@@ -13,6 +13,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(response);
   } catch (error) {
     console.error("echocash API failed!", error);
-    return NextResponse.json({ error: "Transaction status check failed" });
+    return NextResponse.json(
+      { error: "Transaction status check failed" },
+      { status: 502 },
+    );
   }
 }

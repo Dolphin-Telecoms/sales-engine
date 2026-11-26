@@ -12,7 +12,7 @@ export default function AppBar() {
 
   return (
     <header className="w-full bg-white fixed top-0 z-50 shadow-sm">
-      <Container className="py-4 lg:py-[27px] flex items-center justify-between">
+      <Container className="py-3 lg:py-4 flex items-center justify-between">
         
         {/* Logo */}
         <Link href={process.env.NEXT_PUBLIC_SHOPIFY_STORE_URL ?? "#"}>
@@ -22,7 +22,7 @@ export default function AppBar() {
             width={906}
             height={192}
             priority
-            className="h-9 lg:h-11 w-auto"
+            className="h-9 lg:h-10 w-auto"
           />
         </Link>
 

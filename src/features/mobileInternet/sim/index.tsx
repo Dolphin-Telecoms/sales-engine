@@ -15,6 +15,7 @@ import { createCustomer } from "@/src/features/mobileInternet/apis/createCustome
 import { getAirtimeBundleProduct } from "@/src/features/mobileInternet/apis/getAirtimeBundleProduct";
 import { uploadDocument } from "@/src/features/mobileInternet/apis/uploadDocument";
 import { getTagId } from "@/src/features/mobileInternet/apis/getTagId";
+import { airtimeBundleIdFor } from "@/src/libs/orderLines";
 import cn from "classnames";
 
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -82,6 +83,7 @@ export default function SimCard() {
   const [airtimeBundles, setAirtimeBundles] = useState<AirtimeBundle[]>([]);
   const [bundleLoading, setBundleLoading] = useState(true);
   const [customerId, setCustomerId] = useState<string>("");
+  const [existingEmail, setExistingEmail] = useState<string>("");
   const [variantProduct, setVariantProduct] = useState({
     variant_id: 0,
     variant_name: "",
@@ -250,6 +252,7 @@ export default function SimCard() {
 
       const accountResponse = await getCustomerAccountNumber({
         customer_id: `${customerId}`,
+        email: existingEmail.trim(),
       });
 
       if (accountResponse.status && accountResponse.data) {
@@ -257,6 +260,11 @@ export default function SimCard() {
         params.set("customerName", `${accountResponse.data.name}`);
         params.set("customerEmail", `${accountResponse.data.email}`);
         params.set("customerPhone", `${accountResponse.data.phone}`);
+      } else {
+        // The account number and email must match the same account.
+        setErrors({ customerId: "We couldn't find an account with that number and email." });
+        setSubmitLoader(false);
+        return;
       }
 
       const orderLines: any[] = [];
@@ -318,6 +326,11 @@ export default function SimCard() {
           name: `${accountResponse.data?.name}`,
           partnerShippingId: Number(`${customerId}`),
           order_line: orderLines,
+          airtime_bundle_id: airtimeBundleIdFor(
+            orderLines,
+            airtimeBundle?.data?.id,
+            search.get("selectedVariant"),
+          ),
           plan_id: 1,
         };
       } else {
@@ -328,6 +341,11 @@ export default function SimCard() {
           name: `${accountResponse.data?.name}`,
           partnerShippingId: Number(`${customerId}`),
           order_line: orderLines,
+          airtime_bundle_id: airtimeBundleIdFor(
+            orderLines,
+            airtimeBundle?.data?.id,
+            search.get("selectedVariant"),
+          ),
         };
       }
 
@@ -435,6 +453,11 @@ export default function SimCard() {
               name: `${accountResponse.data?.name}`,
               partnerShippingId: Number(`${response.data[0]}`),
               order_line: orderLines,
+              airtime_bundle_id: airtimeBundleIdFor(
+                orderLines,
+                airtimeBundle?.data?.id,
+                search.get("selectedVariant"),
+              ),
               plan_id: 1,
             };
           } else {
@@ -445,6 +468,11 @@ export default function SimCard() {
               name: `${accountResponse.data?.name}`,
               partnerShippingId: Number(`${response.data[0]}`),
               order_line: orderLines,
+              airtime_bundle_id: airtimeBundleIdFor(
+                orderLines,
+                airtimeBundle?.data?.id,
+                search.get("selectedVariant"),
+              ),
             };
           }
 
@@ -488,6 +516,9 @@ export default function SimCard() {
     if (accountType === "existing") {
       if (!customerId.trim()) {
         newErrors.customerId = "Existing account number is required";
+      }
+      if (!existingEmail.trim()) {
+        newErrors.email = "The email on your Dolphin account is required";
       }
     } else {
       if (!form.email.trim()) {
@@ -674,6 +705,20 @@ export default function SimCard() {
               />
               {errors.customerId && (
                 <p className="text-red-500 text-xs mt-1">{errors.customerId}</p>
+              )}
+              <p className="font-bold text-[12px] lg:text-[14px] leading-[100%] tracking-[0%] mt-4">
+                Email on your account
+              </p>
+              <input
+                type="email"
+                placeholder="you@example.com"
+                className="mt-2 w-full md:w-72 border border-[#DCDCDC]  bg-white rounded-lg p-4 text-sm"
+                onChange={(event) => setExistingEmail(event.target.value)}
+                value={existingEmail}
+                disabled={!simcard}
+              />
+              {errors.email && (
+                <p className="text-red-500 text-xs mt-1">{errors.email}</p>
               )}
             </>
           )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { zimswitchPaymentInitiate } from "@/src/features/zimSwitch/apis/paymentInitiate";
@@ -35,7 +36,7 @@ export default function ZimSwitch() {
   };
 
   const InitiatePayment = async () => {
-    const { status, data } = await zimswitchPaymentInitiate({
+    const { status, data, error } = await zimswitchPaymentInitiate({
       customer_name: `${search.get("customerName")}`,
       account_number: `${search.get("accountNumber")}`,
       phone: `${search.get("customerPhone")}`,
@@ -94,6 +95,8 @@ export default function ZimSwitch() {
           setLoading(false);
         }
       }, 100); // small delay ensures DOM is ready
+    } else {
+      toast.error(error ?? "We couldn't start the payment. Please try again.");
     }
   };
 

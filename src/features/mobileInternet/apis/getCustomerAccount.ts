@@ -2,8 +2,11 @@ import Axios from "@/src/libs/Axios";
 
 export const getCustomerAccountNumber = async ({
   customer_id,
+  email,
 }: {
   customer_id: string;
+  // Required to look up an existing account this browser didn't create.
+  email?: string;
 }): Promise<{
   status: boolean;
   data: null | {
@@ -19,6 +22,7 @@ export const getCustomerAccountNumber = async ({
   try {
     const response = await Axios.post(`/apis/get-account-number`, {
       customer_id,
+      email,
     }).then((res) => res.data);
 
     if (response) {

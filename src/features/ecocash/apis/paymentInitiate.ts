@@ -23,7 +23,7 @@ export const ecocashPaymentInitiate = async ({
   phone: string;
   amount: number;
   param: string;
-}): Promise<{ status: boolean; data: EcocashPaymentResponse | null }> => {
+}): Promise<{ status: boolean; data: EcocashPaymentResponse | null; error?: string }> => {
   try {
     const response = await Axios.post(`/apis/payment/ecocash?${param}`, {
       amount,
@@ -39,6 +39,8 @@ export const ecocashPaymentInitiate = async ({
     }
   } catch (error) {
     console.error("Error ecocash payment initiate:", error);
-    return { status: false, data: null };
+    // The server explains refusals (session expired, order already paid); pass that on to the page.
+    const message = (error as { response?: { data?: { error?: string } } })?.response?.data?.error;
+    return { status: false, data: null, error: message };
   }
 };

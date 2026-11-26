@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ecocashPaymentInitiate } from "@/src/features/ecocash/apis/paymentInitiate";
@@ -34,7 +35,7 @@ export default function Ecocash() {
   };
 
   const InitiatePayment = async () => {
-    const { status, data } = await ecocashPaymentInitiate({
+    const { status, data, error } = await ecocashPaymentInitiate({
       customer_name: `${search.get("customerName")}`,
       account_number: `${search.get("accountNumber")}`,
       phone: `${search.get("ecocashNumber")}`,
@@ -56,6 +57,8 @@ export default function Ecocash() {
           `/business-internet/payment-success/echocash?${params.toString()}`,
         );
       }
+    } else {
+      toast.error(error ?? "We couldn't start the payment. Please try again.");
     }
   };
 

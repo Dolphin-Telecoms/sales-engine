@@ -30,7 +30,7 @@ export const zimswitchPaymentInitiate = async ({
   currency: string;
   amount: number;
   param: string;
-}): Promise<{ status: boolean; data: ZimswitchPaymentResponse | null }> => {
+}): Promise<{ status: boolean; data: ZimswitchPaymentResponse | null; error?: string }> => {
   try {
     const response = await Axios.post(`/apis/payment/zimswitch?${param}`, {
       customer_name,
@@ -48,6 +48,8 @@ export const zimswitchPaymentInitiate = async ({
     }
   } catch (error) {
     console.error("Error zimswitch payment initiate:", error);
-    return { status: false, data: null };
+    // The server explains refusals (session expired, order already paid); pass that on to the page.
+    const message = (error as { response?: { data?: { error?: string } } })?.response?.data?.error;
+    return { status: false, data: null, error: message };
   }
 };

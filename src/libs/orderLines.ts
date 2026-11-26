@@ -56,3 +56,24 @@ export function singleProductLine(
     name: `${baseName ?? ""}`,
   };
 }
+
+/**
+ * The NetOne bundle the customer picked, but only if the order actually includes the airtime line. The server
+ * prices that line from NetOne's bundle list.
+ */
+export function airtimeBundleIdFor(
+  orderLines: unknown[],
+  airtimeProductId: unknown,
+  selectedVariantJson: string | null,
+): string | undefined {
+  const hasAirtime = orderLines.some(
+    (l) => Array.isArray(l) && Number(l[2]?.product_id) === Number(airtimeProductId),
+  );
+  if (!hasAirtime) return undefined;
+  try {
+    const id = JSON.parse(selectedVariantJson || "[]")?.[0]?.variant_id;
+    return id === undefined || id === null ? undefined : String(id);
+  } catch {
+    return undefined;
+  }
+}

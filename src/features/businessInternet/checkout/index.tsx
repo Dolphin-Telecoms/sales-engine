@@ -169,6 +169,17 @@ export default function SecureCheckout() {
         ? 1
         : undefined;
 
+      // The server prices vouchers from the voucher service; it only needs to know which ones.
+      const voucherCategories = (() => {
+        try {
+          return (JSON.parse(search.get("voucher") || "[]") as { id: string }[]).map((v) => ({
+            category_id: v.id,
+          }));
+        } catch {
+          return [];
+        }
+      })();
+
       let body = {};
 
       if (planId) {
@@ -179,6 +190,7 @@ export default function SecureCheckout() {
           tag_ids: tagId.data ? tagId.data.map((id: any) => id?.id) : [],
           partnerShippingId: Number(`${response.data[0]}`),
           order_line: orderLines,
+          vouchers: voucherCategories,
           plan_id: 1,
         };
       } else {
@@ -189,6 +201,7 @@ export default function SecureCheckout() {
           tag_ids: tagId.data ? tagId.data.map((id: any) => id?.id) : [],
           partnerShippingId: Number(`${response.data[0]}`),
           order_line: orderLines,
+          vouchers: voucherCategories,
         };
       }
 

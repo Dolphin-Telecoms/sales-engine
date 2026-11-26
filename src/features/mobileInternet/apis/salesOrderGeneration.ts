@@ -9,6 +9,8 @@ export const generateSaleOrder = async ({
   order_line,
   tag_ids,
   plan_id,
+  vouchers,
+  airtime_bundle_id,
 }: {
   companyId: number;
   partnerId: number;
@@ -17,6 +19,9 @@ export const generateSaleOrder = async ({
   order_line: any[];
   tag_ids: number[];
   plan_id?: number;
+  // Prices are set on the server; these say which voucher categories / NetOne bundle were chosen.
+  vouchers?: { category_id: string }[];
+  airtime_bundle_id?: string | number;
 }) => {
   try {
     const response = await Axios.post(`/apis/generate-sales-order`, {
@@ -27,6 +32,8 @@ export const generateSaleOrder = async ({
       order_line,
       tag_ids,
       plan_id,
+      vouchers,
+      airtime_bundle_id,
       rewards_referral_token: getReferralToken(), // Dolphin Rewards link, if the customer came from one
     }).then((res) => res.data);
 

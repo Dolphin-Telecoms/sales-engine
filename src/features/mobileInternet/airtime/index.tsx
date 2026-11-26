@@ -15,6 +15,7 @@ import { getCustomerAccountNumber } from "@/src/features/mobileInternet/apis/get
 import { createCustomer } from "@/src/features/mobileInternet/apis/createCustomer";
 import { getAirtimeBundleProduct } from "@/src/features/mobileInternet/apis/getAirtimeBundleProduct";
 import { getTagId } from "@/src/features/mobileInternet/apis/getTagId";
+import { airtimeBundleIdFor } from "@/src/libs/orderLines";
 
 const NetworkCardSkeleton = () => {
   return (
@@ -315,6 +316,11 @@ export default function Airtime() {
           tag_ids: tagId.data ? tagId.data.map((id: any) => id?.id) : [],
           partnerShippingId: Number(`${response.data[0]}`),
           order_line: orderLines,
+          airtime_bundle_id: airtimeBundleIdFor(
+            orderLines,
+            airtimeBundle?.data?.id,
+            search.get("selectedVariant"),
+          ),
           plan_id: 1,
         };
       } else {
@@ -325,6 +331,11 @@ export default function Airtime() {
           tag_ids: tagId.data ? tagId.data.map((id: any) => id?.id) : [],
           partnerShippingId: Number(`${response.data[0]}`),
           order_line: orderLines,
+          airtime_bundle_id: airtimeBundleIdFor(
+            orderLines,
+            airtimeBundle?.data?.id,
+            search.get("selectedVariant"),
+          ),
         };
       }
 
